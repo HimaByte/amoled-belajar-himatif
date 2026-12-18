@@ -1,0 +1,24 @@
+// CONTOH untuk file: build.gradle.kts (Module: app)
+// Tambahkan baris bertanda (+). Biarkan baris lain apa adanya.
+
+plugins {
+    // ... baris bawaan Android Studio, jangan dihapus ...
+
+    id("com.google.gms.google-services")                                  // (+)
+}
+
+android {
+    defaultConfig {
+        minSdk = 24   // Firebase BoM 35 membutuhkan minimal 24
+    }
+}
+
+dependencies {
+    // ... baris bawaan Android Studio, jangan dihapus ...
+
+    // BoM mengatur versi semua library Firebase agar saling cocok
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))   // (+)
+
+    // Tanpa nomor versi, karena sudah diatur BoM
+    implementation("com.google.firebase:firebase-auth")                   // (+)
+}

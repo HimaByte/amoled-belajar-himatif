@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">Presensi HMP</string>
+
+    <!-- Layar login -->
+    <string name="logo_aplikasi">Logo aplikasi</string>
+    <string name="judul_login">Masuk ke Presensi HMP</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="masuk">Masuk</string>
+    <string name="belum_punya_akun">Belum punya akun? Daftar</string>
+    <string name="isi_semua">Email dan password wajib diisi</string>
+
+    <!-- Layar daftar -->
+    <string name="judul_daftar">Buat akun baru</string>
+    <string name="daftar">Daftar</string>
+    <string name="password_minimal">Password (minimal 6 karakter)</string>
+    <string name="ulangi_password">Ulangi password</string>
+    <string name="password_beda">Kedua password tidak sama</string>
+
+    <!-- Pesan error Firebase -->
+    <string name="error_email_password">Email atau password salah, atau format email tidak benar.</string>
+    <string name="error_email_terdaftar">Email ini sudah terdaftar. Silakan masuk.</string>
+    <string name="error_password_lemah">Password minimal 6 karakter</string>
+    <string name="error_internet">Tidak ada koneksi internet</string>
+    <string name="error_terlalu_sering">Terlalu banyak percobaan. Tunggu beberapa saat.</string>
+    <string name="error_umum">Terjadi kesalahan. Coba lagi.</string>
+
+    <!-- Halaman utama -->
+    <string name="sapaan">Halo, %1$s</string>
+    <string name="tentang">Tentang aplikasi</string>
+    <string name="keluar">Keluar</string>
+
+    <!-- Fragment info -->
+    <string name="info_singkat">Presensi HMP dibuat oleh Study Club AMOLED.</string>
+    <string name="info_lengkap">Aplikasi ini membantu presensi kegiatan HMP lewat QR Code dan menampilkan kalender kegiatan.</string>
+    <string name="selengkapnya">Selengkapnya</string>
+</resources>

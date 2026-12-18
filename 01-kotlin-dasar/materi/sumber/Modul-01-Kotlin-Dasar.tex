@@ -1,0 +1,436 @@
+\documentclass[12pt,a4paper]{article}
+% Sumber modul AMOLED. Compile dengan pdflatex (TeX Live atau Overleaf), dua kali.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{indonesian.ldf}{\usepackage[indonesian]{babel}}{\hyphenpenalty=10000 \exhyphenpenalty=10000 \AtBeginDocument{\renewcommand{\contentsname}{Daftar Isi}}}
+\usepackage{geometry,setspace,parskip,titlesec,xcolor,listings,enumitem,fancyhdr}
+\usepackage{booktabs,array,calc,tcolorbox,microtype}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\tcbuselibrary{breakable}
+\geometry{left=2.7cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\definecolor{amoledgreen}{RGB}{16,92,66}
+\definecolor{softgreen}{RGB}{232,244,238}
+\definecolor{codebg}{RGB}{246,248,247}
+\definecolor{codeborder}{RGB}{208,220,214}
+\definecolor{darkgray}{RGB}{55,65,75}
+\definecolor{warningyellow}{RGB}{255,247,220}
+\definecolor{warningborder}{RGB}{214,170,60}
+\hypersetup{colorlinks=true,linkcolor=amoledgreen,urlcolor=amoledgreen,pdftitle={Kotlin Dasar},pdfauthor={Study Club AMOLED}}
+\titleformat{\section}{\Large\bfseries\color{amoledgreen}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkgray}}{\thesubsection}{0.6em}{}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\newcommand{\kode}[1]{\texttt{\small #1}}
+\newcommand{\real}[1]{#1}
+\newcounter{none}
+\renewcommand{\arraystretch}{1.25}
+\newtcolorbox{catatan}{breakable,colback=warningyellow,colframe=warningborder,arc=1.5mm,boxrule=0.6pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=10pt,after skip=10pt}
+\lstdefinelanguage{Kotlin}{morekeywords={val,var,fun,class,data,return,if,else,when,is,null,true,false,override,private,const,companion,object,import,package,for,in,while,super,this,or,lateinit},sensitive=true,morecomment=[l]{//},morestring=[b]"}
+\lstset{backgroundcolor=\color{codebg},basicstyle=\ttfamily\small,keywordstyle=\color{amoledgreen}\bfseries,commentstyle=\color{gray},stringstyle=\color{brown!80!black},frame=single,rulecolor=\color{codeborder},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=4,xleftmargin=8pt,xrightmargin=8pt,aboveskip=10pt,belowskip=8pt}
+\usepackage{needspace}
+\let\sectionasli\section
+\renewcommand{\section}{\needspace{9\baselineskip}\sectionasli}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{\small PROJECT AMOLED}\rhead{\small Pertemuan 1}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large\bfseries PROJECT AMOLED\par}
+\vspace{1.5cm}
+{\Huge\bfseries\color{amoledgreen} Kotlin Dasar\par}
+\vspace{0.6cm}
+{\Large Fase 1 Fondasi -- Pertemuan 1\par}
+\vspace{1.5cm}
+\begin{tcolorbox}[colback=softgreen,colframe=amoledgreen,width=0.85\textwidth,arc=2mm,boxrule=0.8pt]
+\centering\textbf{Fokus Belajar}\par\smallskip Variabel, fungsi, class dan object, serta null safety untuk membangun program Kotlin pertamamu.
+\end{tcolorbox}
+\vfill
+{\large Study Club AMOLED (Android Mobile Developer)\par}
+\vspace{0.3cm}
+{\large HIMATIF Universitas Darussalam Gontor\par}
+\vspace{1cm}
+\end{titlepage}
+\tableofcontents
+\newpage
+\hypertarget{pendahuluan}{%
+\section{Pendahuluan}\label{pendahuluan}}
+
+Selama 12 minggu ke depan kita akan membangun satu aplikasi nyata:
+\textbf{App Presensi \& Kalender Kegiatan HMP}. Anggota cukup memindai
+QR Code untuk presensi, lalu melihat jadwal kegiatan HMP di aplikasi
+yang sama.
+
+Aplikasi itu ditulis dengan \textbf{Kotlin}, bahasa yang disarankan
+Google untuk aplikasi Android. Karena itu, pertemuan pertama belum
+menyentuh Android sama sekali. Kita berkenalan dulu dengan bahasanya.
+
+\hypertarget{tujuan-pembelajaran}{%
+\subsection{Tujuan Pembelajaran}\label{tujuan-pembelajaran}}
+
+Setelah menyelesaikan modul ini, kamu mampu:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Membuat variabel dengan \kode{val} dan \kode{var}, serta mengenali
+  tipe data dasar.
+\item
+  Membuat dan memanggil fungsi dengan parameter dan nilai balik.
+\item
+  Menjelaskan perbedaan class dan object, lalu membuat class sederhana.
+\item
+  Menangani data yang bisa kosong (\kode{null}) tanpa membuat program
+  crash.
+\item
+  Membuat kalkulator console sederhana.
+\end{enumerate}
+
+\hypertarget{tempat-menulis-kode}{%
+\subsection{Tempat Menulis Kode}\label{tempat-menulis-kode}}
+
+\begin{center}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Alat
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dipakai untuk
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Catatan
+\end{minipage} \\
+\midrule\noalign{}
+Kotlin Playground (\kode{play.\allowbreak{}kotlinlang.\allowbreak{}org})
+& Contoh 01 sampai 04 & Langsung di browser, tanpa instalasi \\
+IntelliJ IDEA & Kalkulator dengan input & Fitur gratisnya sudah cukup \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+\begin{catatan}
+
+Android Studio belum dibutuhkan hari ini, tetapi unduhannya besar.
+Mulailah mengunduhnya sebelum pertemuan 2. Langkahnya ada di Modul 00.
+
+\end{catatan}
+
+\hypertarget{variabel-dan-tipe-data}{%
+\section{Variabel dan Tipe Data}\label{variabel-dan-tipe-data}}
+
+Variabel adalah wadah bernama untuk menyimpan data. Kotlin punya dua
+jenis:
+
+\begin{lstlisting}[language=Kotlin]
+val nama = "Ahmad"      // tetap, tidak bisa diganti
+var jumlahHadir = 3     // bisa diganti
+jumlahHadir = 4
+\end{lstlisting}
+
+Biasakan memakai \kode{val} lebih dulu. Ganti ke \kode{var} hanya jika
+nilainya memang perlu berubah. Dengan begitu, data yang seharusnya tetap
+tidak berubah tanpa sengaja.
+
+\hypertarget{tipe-data-dasar}{%
+\subsection{Tipe Data Dasar}\label{tipe-data-dasar}}
+
+\begin{center}\begin{tabular}{@{}lll@{}}
+\toprule\noalign{}
+Tipe & Isi & Contoh \\
+\midrule\noalign{}
+\kode{String} & Teks & \kode{"Teknik Informatika"} \\
+\kode{Int} & Bilangan bulat & \kode{12} \\
+\kode{Double} & Bilangan desimal & \kode{87.\allowbreak{}5} \\
+\kode{Boolean} & Benar atau salah & \kode{true}, \kode{false} \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Tipe data boleh ditulis, boleh juga tidak. Kotlin dapat menebaknya dari
+nilai yang diberikan.
+
+\begin{lstlisting}[language=Kotlin]
+val umur: Int = 19   // tipe ditulis
+val umur2 = 19       // Kotlin tahu ini Int
+\end{lstlisting}
+
+Setelah ditentukan, tipe tidak bisa berubah. Variabel \kode{Int} tidak
+bisa diisi teks.
+
+\hypertarget{menyisipkan-variabel-ke-teks}{%
+\subsection{Menyisipkan Variabel ke
+Teks}\label{menyisipkan-variabel-ke-teks}}
+
+Gunakan tanda \kode{\$}. Jika isinya berupa perhitungan, bungkus dengan
+\kode{\$\{ \}}.
+
+\begin{lstlisting}[language=Kotlin]
+val hadir = 4
+println("Hadir: $hadir kali")
+println("Minggu depan: ${hadir + 1} kali")
+\end{lstlisting}
+
+\hypertarget{fungsi-dan-percabangan}{%
+\section{Fungsi dan Percabangan}\label{fungsi-dan-percabangan}}
+
+Fungsi adalah kumpulan perintah yang diberi nama, sehingga bisa dipakai
+berulang kali.
+
+\begin{lstlisting}[language=Kotlin]
+fun hitungPersen(hadir: Int, totalPertemuan: Int): Double {
+    return hadir * 100.0 / totalPertemuan
+}
+
+fun main() {
+    val persen = hitungPersen(5, 6)
+    println(persen)
+}
+\end{lstlisting}
+
+Cara membacanya:
+
+\begin{itemize}
+\tightlist
+\item
+  \kode{fun} menandakan pembuatan fungsi.
+\item
+  \kode{hadir: Int} adalah \textbf{parameter}, yaitu data yang
+  dibutuhkan fungsi.
+\item
+  \kode{: Double} di akhir adalah tipe \textbf{nilai balik}.
+\item
+  \kode{return} mengirim hasil kepada pemanggil.
+\item
+  \kode{main()} adalah titik awal program. Kotlin selalu mulai dari
+  sini.
+\end{itemize}
+
+\begin{catatan}
+
+Kenapa \kode{100.\allowbreak{}0}, bukan \kode{100}? Pembagian dua
+\kode{Int} membuang angka di belakang koma, sehingga \kode{5 / 6}
+menghasilkan \kode{0}. Dengan \kode{100.\allowbreak{}0}, perhitungan
+memakai bilangan desimal.
+
+\end{catatan}
+
+\hypertarget{percabangan-if-dan-when}{%
+\subsection{Percabangan: if dan when}\label{percabangan-if-dan-when}}
+
+\begin{lstlisting}[language=Kotlin]
+if (hadir >= 5) {
+    println("Syarat kehadiran terpenuhi")
+} else {
+    println("Belum terpenuhi")
+}
+\end{lstlisting}
+
+Jika pilihannya banyak, \kode{when} lebih mudah dibaca:
+
+\begin{lstlisting}[language=Kotlin]
+val keterangan = when {
+    persen >= 80 -> "Sangat baik"
+    persen >= 60 -> "Cukup"
+    else -> "Perlu ditingkatkan"
+}
+\end{lstlisting}
+
+Kotlin memeriksa dari atas ke bawah dan berhenti di syarat pertama yang
+terpenuhi.
+
+\hypertarget{class-dan-object}{%
+\section{Class dan Object}\label{class-dan-object}}
+
+Bayangkan kartu anggota HMP. Formatnya sama untuk semua orang, tetapi
+isinya berbeda-beda. Format kartu itu adalah \textbf{class}, sedangkan
+kartu milik Ahmad dan Budi adalah \textbf{object}.
+
+\begin{lstlisting}[language=Kotlin]
+class Anggota(val nama: String, val nim: String) {
+
+    var jumlahHadir: Int = 0
+
+    fun catatHadir() {
+        jumlahHadir++
+        println("$nama hadir. Total: $jumlahHadir")
+    }
+}
+
+fun main() {
+    val ahmad = Anggota("Ahmad", "001")
+    ahmad.catatHadir()
+}
+\end{lstlisting}
+
+\begin{center}\begin{tabular}{@{}ll@{}}
+\toprule\noalign{}
+Istilah & Pada contoh di atas \\
+\midrule\noalign{}
+Class & \kode{Anggota} \\
+Constructor & \kode{(val nama: String, val nim: String)} \\
+Properti & \kode{nama}, \kode{nim}, \kode{jumlah\allowbreak{}Hadir} \\
+Method & \kode{catat\allowbreak{}Hadir()} \\
+Object & \kode{ahmad} \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Konsep ini langsung dipakai minggu depan. Di Android, setiap layar
+adalah sebuah class.
+
+\hypertarget{data-class}{%
+\subsection{Data Class}\label{data-class}}
+
+Jika sebuah class hanya bertugas menyimpan data, gunakan
+\kode{data class}:
+
+\begin{lstlisting}[language=Kotlin]
+data class Kegiatan(val nama: String, val tanggal: String)
+\end{lstlisting}
+
+Keuntungannya, isi object langsung terbaca saat dicetak dengan
+\kode{println}. Data kegiatan di Fase 2 akan memakai bentuk ini.
+
+\hypertarget{null-safety}{%
+\section{Null Safety}\label{null-safety}}
+
+\kode{null} berarti "tidak ada nilai". Memakai data yang ternyata
+\kode{null} adalah salah satu penyebab crash paling umum di aplikasi
+Android versi Java. Kotlin mencegahnya sejak kode ditulis.
+
+\begin{lstlisting}[language=Kotlin]
+val nama: String = "Ahmad"    // tidak boleh null
+var nomorHp: String? = null   // tanda ? : boleh null
+\end{lstlisting}
+
+Ada empat cara menghadapi data yang boleh \kode{null}:
+
+\begin{center}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cara
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contoh
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Arti
+\end{minipage} \\
+\midrule\noalign{}
+Safe call & \kode{nomor\allowbreak{}Hp?.length} & Jika null, hasilnya
+null \\
+Elvis & \kode{nomor\allowbreak{}Hp ?: "belum diisi"} & Jika null, pakai
+nilai cadangan \\
+Cek \kode{if} & \kode{if (nomor\allowbreak{}Hp != null) \{ \}} &
+Jalankan hanya jika ada isinya \\
+Paksa & \kode{nomor\allowbreak{}Hp!!} & Jika null, program
+\textbf{crash} \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+\begin{catatan}
+
+Hindari \kode{!!}. Hampir selalu ada cara yang lebih aman dengan
+\kode{?.} atau \kode{?:}.
+
+\end{catatan}
+
+\hypertarget{praktik-terpandu-kalkulator-console}{%
+\section{Praktik Terpandu: Kalkulator
+Console}\label{praktik-terpandu-kalkulator-console}}
+
+Kita gabungkan semuanya menjadi sebuah kalkulator. Kode lengkap ada di
+\kode{contoh/\allowbreak{}05\_kalkulator.\allowbreak{}kt}.
+
+\textbf{Langkah 1.} Buat fungsi penghitung. Hasilnya \kode{Double?}
+karena pembagian dengan nol tidak punya jawaban.
+
+\begin{lstlisting}[language=Kotlin]
+fun hitung(angka1: Double, operator: String, angka2: Double): Double? {
+    return when (operator) {
+        "+" -> angka1 + angka2
+        "-" -> angka1 - angka2
+        "*" -> angka1 * angka2
+        "/" -> if (angka2 == 0.0) null else angka1 / angka2
+        else -> null
+    }
+}
+\end{lstlisting}
+
+\textbf{Langkah 2.} Uji tanpa input. Versi ini bisa dijalankan di Kotlin
+Playground.
+
+\begin{lstlisting}[language=Kotlin]
+fun main() {
+    println(hitung(10.0, "/", 4.0))   // 2.5
+    println(hitung(10.0, "/", 0.0))   // null
+}
+\end{lstlisting}
+
+\textbf{Langkah 3.} Di IntelliJ IDEA, minta angka dari pengguna.
+\kode{to\allowbreak{}Double\allowbreak{}Or\allowbreak{}Null()}
+menghasilkan \kode{null} jika teksnya bukan angka, sehingga program
+tidak crash.
+
+\begin{lstlisting}[language=Kotlin]
+print("Angka pertama: ")
+val angka1 = readln().toDoubleOrNull()
+
+if (angka1 == null) {
+    println("Itu bukan angka.")
+}
+\end{lstlisting}
+
+Perhatikan bahwa null safety langsung berguna di program pertamamu.
+
+\hypertarget{rangkuman}{%
+\section{Rangkuman}\label{rangkuman}}
+
+\begin{itemize}
+\tightlist
+\item
+  Pakai \kode{val} untuk nilai tetap dan \kode{var} untuk nilai yang
+  berubah.
+\item
+  Fungsi menerima parameter dan dapat mengembalikan hasil.
+\item
+  Class adalah cetakan, object adalah hasil cetakannya.
+\item
+  Tanda \kode{?} berarti boleh null. Tangani dengan \kode{?.} atau
+  \kode{?:}, bukan \kode{!!}.
+\end{itemize}
+
+Latihan, tugas, dan pertanyaan cek pemahaman ada di
+\kode{README.\allowbreak{}md} pertemuan ini.
+
+\hypertarget{untuk-pemateri-rencana-90-menit}{%
+\section{Untuk Pemateri: Rencana 90
+Menit}\label{untuk-pemateri-rencana-90-menit}}
+
+\begin{center}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.1818}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.8182}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Waktu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kegiatan
+\end{minipage} \\
+\midrule\noalign{}
+10 menit & Pembukaan, target akhir bootcamp, pembagian sertifikat per
+fase \\
+15 menit & Variabel, tipe data, string template \\
+15 menit & Fungsi, \kode{if}, \kode{when} \\
+15 menit & Class dan object \\
+10 menit & Null safety \\
+20 menit & Praktik kalkulator, pemateri berkeliling \\
+5 menit & Cek pemahaman dan penjelasan tugas \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+\end{document}

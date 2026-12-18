@@ -1,0 +1,346 @@
+\documentclass[12pt,a4paper]{article}
+% Sumber modul AMOLED. Compile dengan pdflatex (TeX Live atau Overleaf), dua kali.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{indonesian.ldf}{\usepackage[indonesian]{babel}}{\hyphenpenalty=10000 \exhyphenpenalty=10000 \AtBeginDocument{\renewcommand{\contentsname}{Daftar Isi}}}
+\usepackage{geometry,setspace,parskip,titlesec,xcolor,listings,enumitem,fancyhdr}
+\usepackage{booktabs,array,calc,tcolorbox,microtype}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\tcbuselibrary{breakable}
+\geometry{left=2.7cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\definecolor{amoledgreen}{RGB}{16,92,66}
+\definecolor{softgreen}{RGB}{232,244,238}
+\definecolor{codebg}{RGB}{246,248,247}
+\definecolor{codeborder}{RGB}{208,220,214}
+\definecolor{darkgray}{RGB}{55,65,75}
+\definecolor{warningyellow}{RGB}{255,247,220}
+\definecolor{warningborder}{RGB}{214,170,60}
+\hypersetup{colorlinks=true,linkcolor=amoledgreen,urlcolor=amoledgreen,pdftitle={Pengenalan Firebase},pdfauthor={Study Club AMOLED}}
+\titleformat{\section}{\Large\bfseries\color{amoledgreen}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkgray}}{\thesubsection}{0.6em}{}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\newcommand{\kode}[1]{\texttt{\small #1}}
+\newcommand{\real}[1]{#1}
+\newcounter{none}
+\renewcommand{\arraystretch}{1.25}
+\newtcolorbox{catatan}{breakable,colback=warningyellow,colframe=warningborder,arc=1.5mm,boxrule=0.6pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=10pt,after skip=10pt}
+\lstdefinelanguage{Kotlin}{morekeywords={val,var,fun,class,data,return,if,else,when,is,null,true,false,override,private,const,companion,object,import,package,for,in,while,super,this,or,lateinit},sensitive=true,morecomment=[l]{//},morestring=[b]"}
+\lstset{backgroundcolor=\color{codebg},basicstyle=\ttfamily\small,keywordstyle=\color{amoledgreen}\bfseries,commentstyle=\color{gray},stringstyle=\color{brown!80!black},frame=single,rulecolor=\color{codeborder},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=4,xleftmargin=8pt,xrightmargin=8pt,aboveskip=10pt,belowskip=8pt}
+\usepackage{needspace}
+\let\sectionasli\section
+\renewcommand{\section}{\needspace{9\baselineskip}\sectionasli}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{\small PROJECT AMOLED}\rhead{\small Pertemuan 5}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large\bfseries PROJECT AMOLED\par}
+\vspace{1.5cm}
+{\Huge\bfseries\color{amoledgreen} Pengenalan Firebase\par}
+\vspace{0.6cm}
+{\Large Fase 1 Fondasi -- Pertemuan 5\par}
+\vspace{1.5cm}
+\begin{tcolorbox}[colback=softgreen,colframe=amoledgreen,width=0.85\textwidth,arc=2mm,boxrule=0.8pt]
+\centering\textbf{Fokus Belajar}\par\smallskip Menghubungkan aplikasi ke Firebase dan mengenal Authentication serta Firestore.
+\end{tcolorbox}
+\vfill
+{\large Study Club AMOLED (Android Mobile Developer)\par}
+\vspace{0.3cm}
+{\large HIMATIF Universitas Darussalam Gontor\par}
+\vspace{1cm}
+\end{titlepage}
+\tableofcontents
+\newpage
+\hypertarget{pendahuluan}{%
+\section{Pendahuluan}\label{pendahuluan}}
+
+Sampai minggu lalu, semua data hanya ada di HP. Padahal data presensi
+harus bisa dilihat pengurus dari perangkat lain. Kita butuh tempat
+penyimpanan di internet, yaitu \textbf{Firebase}.
+
+Firebase adalah layanan Google yang menyediakan login, database, dan
+lainnya. Kita tidak perlu membuat server sendiri. Paket gratisnya cukup
+untuk kebutuhan belajar.
+
+\hypertarget{tujuan-pembelajaran}{%
+\subsection{Tujuan Pembelajaran}\label{tujuan-pembelajaran}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Membuat project Firebase dan menghubungkannya ke aplikasi Android.
+\item
+  Mengaktifkan login Email/Password.
+\item
+  Menjelaskan cara kerja Firebase Authentication.
+\item
+  Membedakan Firestore (NoSQL) dan database SQL.
+\item
+  Memahami mengapa aturan keamanan database penting.
+\end{enumerate}
+
+\hypertarget{layanan-yang-akan-dipakai}{%
+\section{Layanan yang Akan Dipakai}\label{layanan-yang-akan-dipakai}}
+
+\begin{center}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Layanan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fungsi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dipakai mulai
+\end{minipage} \\
+\midrule\noalign{}
+Authentication & Daftar, login, dan mengingat pengguna & Pertemuan 5 dan
+6 \\
+Cloud Firestore & Menyimpan kegiatan dan presensi & Minggu 9 \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+\hypertarget{cara-kerja-authentication}{%
+\section{Cara Kerja Authentication}\label{cara-kerja-authentication}}
+
+\begin{lstlisting}
+Aplikasi                       Firebase
+   |                              |
+   |--- email + password -------> |  diperiksa
+   |                              |
+   | <------ berhasil + UID ----- |
+   |                              |
+ simpan status login
+\end{lstlisting}
+
+\textbf{UID} adalah kode unik untuk setiap pengguna. Di Fase 3, data
+presensi akan menyimpan UID supaya jelas siapa yang hadir.
+
+Password dikirim ke Firebase dan tidak perlu kita simpan. Jangan pernah
+membuat kolom password di database sendiri.
+
+\hypertarget{firestore-dan-database-sql}{%
+\section{Firestore dan Database SQL}\label{firestore-dan-database-sql}}
+
+Jika kamu sudah belajar basis data, SQL menyimpan data dalam
+\textbf{tabel}. Firestore menyimpan data dalam \textbf{dokumen} yang
+dikelompokkan ke \textbf{koleksi}.
+
+\begin{center}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+SQL
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Firestore
+\end{minipage} \\
+\midrule\noalign{}
+Tabel & Koleksi (\emph{collection}) \\
+Baris & Dokumen (\emph{document}) \\
+Kolom & Field \\
+Kolom ditentukan di awal & Isi dokumen boleh berbeda \\
+Menggabungkan tabel dengan \kode{JOIN} & Tidak ada \kode{JOIN} seperti
+SQL pada query biasa \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Gambaran data kegiatan nanti:
+
+\begin{lstlisting}
+kegiatan                          (koleksi)
+`-- raker-2026                    (dokumen)
+    |-- nama    : "Rapat Kerja"
+    |-- tanggal : 12 September 2026
+    `-- divisi  : "Kominfo"
+\end{lstlisting}
+
+\hypertarget{aturan-keamanan}{%
+\subsection{Aturan Keamanan}\label{aturan-keamanan}}
+
+Firestore bisa diakses langsung dari aplikasi. Karena itu, yang menjaga
+data adalah \textbf{Security Rules}, yaitu aturan siapa yang boleh
+membaca dan menulis.
+
+\begin{lstlisting}
+match /kegiatan/{id} {
+  allow read: if request.auth != null;   // hanya yang sudah login
+  allow write: if false;                 // aplikasi tidak bisa mengubah
+}
+\end{lstlisting}
+
+\begin{catatan}
+
+Saat membuat database, Firebase menawarkan \textbf{test mode} yang
+membuka akses untuk semua orang selama masa percobaan. Jangan memakainya
+untuk data asli. Pilih \textbf{production mode}, lalu tulis aturan
+sendiri.
+
+\end{catatan}
+
+Firestore belum perlu diaktifkan hari ini. Cukup pahami konsepnya.
+
+\hypertarget{praktik-terpandu-menghubungkan-firebase}{%
+\section{Praktik Terpandu: Menghubungkan
+Firebase}\label{praktik-terpandu-menghubungkan-firebase}}
+
+Tampilan Firebase Console dapat berubah. Jika nama menu berbeda, cari
+yang maknanya sama.
+
+\textbf{Langkah 1. Buat project.} Buka
+\kode{console.\allowbreak{}firebase.\allowbreak{}google.\allowbreak{}com},
+masuk dengan akun Google, lalu buat project bernama
+\kode{presensi-hmp-namamu}. Google Analytics boleh dimatikan.
+
+\textbf{Langkah 2. Daftarkan aplikasi Android.} Pilih ikon Android, lalu
+isi package name:
+
+\begin{lstlisting}
+id.himatif.presensihmp
+\end{lstlisting}
+
+Package name harus sama persis dengan \kode{application\allowbreak{}Id}
+di \kode{build.\allowbreak{}gradle.\allowbreak{}kts} (Module).
+
+\textbf{Langkah 3. Unduh \kode{google-services.\allowbreak{}json}.} Ubah
+tampilan panel project dari \textbf{Android} menjadi \textbf{Project},
+lalu letakkan file itu di folder \kode{app}:
+
+\begin{lstlisting}
+PresensiHMP
+`-- app
+    |-- google-services.json     di sini
+    |-- build.gradle.kts
+    `-- src
+\end{lstlisting}
+
+Pastikan namanya tidak berubah menjadi \kode{google-services (1).json}.
+
+\textbf{Langkah 4. Tambahkan plugin di
+\kode{build.\allowbreak{}gradle.\allowbreak{}kts} (Project).}
+
+\begin{lstlisting}[language=Kotlin]
+plugins {
+    // baris bawaan jangan dihapus
+    id("com.google.gms.google-services") version "4.6.0" apply false
+}
+\end{lstlisting}
+
+\textbf{Langkah 5. Tambahkan plugin dan library di
+\kode{build.\allowbreak{}gradle.\allowbreak{}kts} (Module).}
+
+\begin{lstlisting}[language=Kotlin]
+plugins {
+    // baris bawaan jangan dihapus
+    id("com.google.gms.google-services")
+}
+
+dependencies {
+    // baris bawaan jangan dihapus
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-auth")
+}
+\end{lstlisting}
+
+\textbf{BoM} (\emph{Bill of Materials}) mengatur versi semua library
+Firebase agar cocok satu sama lain. Karena itu \kode{firebase-auth}
+ditulis tanpa nomor versi.
+
+\begin{catatan}
+
+Nomor versi di atas adalah versi terbaru saat modul ini ditulis,
+Desember 2026. Cek versi terkini di halaman \emph{Add Firebase to your
+Android project}.
+
+\end{catatan}
+
+\textbf{Langkah 6.} Klik \textbf{Sync Now}, lalu tunggu sampai selesai.
+
+\textbf{Langkah 7. Aktifkan login.} Di Firebase Console, buka
+\textbf{Authentication}, lalu tab \textbf{Sign-in method}. Aktifkan
+\textbf{Email/Password}. Pilihan \emph{Email link} biarkan mati.
+
+\textbf{Langkah 8. Uji koneksi.} Tambahkan fungsi berikut di
+\kode{Login\allowbreak{}Activity}, lalu panggil dari
+\kode{on\allowbreak{}Create}:
+
+\begin{lstlisting}[language=Kotlin]
+private fun cekFirebase() {
+    val idProject = FirebaseApp.getInstance().options.projectId
+    Log.d(TAG, "Terhubung ke project: $idProject")
+}
+\end{lstlisting}
+
+Buka Logcat dengan filter \kode{tag:Firebase\allowbreak{}AMOLED}. Jika
+ID project milikmu muncul, konfigurasi sudah terbaca aplikasi.
+
+\begin{catatan}
+
+Banyak tutorial lama memakai library berakhiran \kode{-ktx}, misalnya
+\kode{firebase-auth-ktx}. Sejak BoM versi 34, library itu sudah dihapus.
+Gunakan nama tanpa \kode{-ktx}.
+
+\end{catatan}
+
+\hypertarget{apakah-google-services.json-rahasia}{%
+\section{Apakah google-services.json
+Rahasia?}\label{apakah-google-services.json-rahasia}}
+
+Isinya adalah pengenal project, bukan password. Keamanan data tetap
+bergantung pada Security Rules dan Authentication.
+
+Meski begitu, untuk repository publik AMOLED kita tetap memasukkannya ke
+\kode{.gitignore}. Dengan begitu, setiap peserta memakai project
+Firebase miliknya sendiri dan tidak saling mengotori data.
+
+\begin{lstlisting}
+# .gitignore
+app/google-services.json
+\end{lstlisting}
+
+\hypertarget{rangkuman}{%
+\section{Rangkuman}\label{rangkuman}}
+
+\begin{itemize}
+\tightlist
+\item
+  Firebase menyediakan login dan database tanpa membuat server.
+\item
+  Aplikasi dihubungkan lewat \kode{google-services.\allowbreak{}json},
+  plugin, dan library.
+\item
+  Firestore menyimpan dokumen di dalam koleksi.
+\item
+  Security Rules menentukan siapa yang boleh mengakses data.
+\end{itemize}
+
+\hypertarget{untuk-pemateri-rencana-90-menit}{%
+\section{Untuk Pemateri: Rencana 90
+Menit}\label{untuk-pemateri-rencana-90-menit}}
+
+\begin{center}\begin{tabular}{@{}ll@{}}
+\toprule\noalign{}
+Waktu & Kegiatan \\
+\midrule\noalign{}
+10 menit & Review Intent \\
+15 menit & Mengapa butuh cloud, cara kerja Authentication \\
+15 menit & Firestore dan SQL, aturan keamanan \\
+40 menit & Praktik langkah 1 sampai 8 bersama-sama \\
+10 menit & Cek pemahaman dan tugas \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Kerjakan langkah praktik serempak, satu per satu. Pastikan semua peserta
+selesai sebelum lanjut. Gradle sync membutuhkan internet, jadi siapkan
+koneksi cadangan.
+\end{document}

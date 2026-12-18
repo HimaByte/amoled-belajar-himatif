@@ -1,0 +1,386 @@
+\documentclass[12pt,a4paper]{article}
+% Sumber modul AMOLED. Compile dengan pdflatex (TeX Live atau Overleaf), dua kali.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{indonesian.ldf}{\usepackage[indonesian]{babel}}{\hyphenpenalty=10000 \exhyphenpenalty=10000 \AtBeginDocument{\renewcommand{\contentsname}{Daftar Isi}}}
+\usepackage{geometry,setspace,parskip,titlesec,xcolor,listings,enumitem,fancyhdr}
+\usepackage{booktabs,array,calc,tcolorbox,microtype}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\tcbuselibrary{breakable}
+\geometry{left=2.7cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\definecolor{amoledgreen}{RGB}{16,92,66}
+\definecolor{softgreen}{RGB}{232,244,238}
+\definecolor{codebg}{RGB}{246,248,247}
+\definecolor{codeborder}{RGB}{208,220,214}
+\definecolor{darkgray}{RGB}{55,65,75}
+\definecolor{warningyellow}{RGB}{255,247,220}
+\definecolor{warningborder}{RGB}{214,170,60}
+\hypersetup{colorlinks=true,linkcolor=amoledgreen,urlcolor=amoledgreen,pdftitle={Android Studio dan Lifecycle},pdfauthor={Study Club AMOLED}}
+\titleformat{\section}{\Large\bfseries\color{amoledgreen}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkgray}}{\thesubsection}{0.6em}{}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\newcommand{\kode}[1]{\texttt{\small #1}}
+\newcommand{\real}[1]{#1}
+\newcounter{none}
+\renewcommand{\arraystretch}{1.25}
+\newtcolorbox{catatan}{breakable,colback=warningyellow,colframe=warningborder,arc=1.5mm,boxrule=0.6pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=10pt,after skip=10pt}
+\lstdefinelanguage{Kotlin}{morekeywords={val,var,fun,class,data,return,if,else,when,is,null,true,false,override,private,const,companion,object,import,package,for,in,while,super,this,or,lateinit},sensitive=true,morecomment=[l]{//},morestring=[b]"}
+\lstset{backgroundcolor=\color{codebg},basicstyle=\ttfamily\small,keywordstyle=\color{amoledgreen}\bfseries,commentstyle=\color{gray},stringstyle=\color{brown!80!black},frame=single,rulecolor=\color{codeborder},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=4,xleftmargin=8pt,xrightmargin=8pt,aboveskip=10pt,belowskip=8pt}
+\usepackage{needspace}
+\let\sectionasli\section
+\renewcommand{\section}{\needspace{9\baselineskip}\sectionasli}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{\small PROJECT AMOLED}\rhead{\small Pertemuan 2}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large\bfseries PROJECT AMOLED\par}
+\vspace{1.5cm}
+{\Huge\bfseries\color{amoledgreen} Android Studio dan Lifecycle\par}
+\vspace{0.6cm}
+{\Large Fase 1 Fondasi -- Pertemuan 2\par}
+\vspace{1.5cm}
+\begin{tcolorbox}[colback=softgreen,colframe=amoledgreen,width=0.85\textwidth,arc=2mm,boxrule=0.8pt]
+\centering\textbf{Fokus Belajar}\par\smallskip Membuat project Android pertama dan memahami siklus hidup sebuah layar.
+\end{tcolorbox}
+\vfill
+{\large Study Club AMOLED (Android Mobile Developer)\par}
+\vspace{0.3cm}
+{\large HIMATIF Universitas Darussalam Gontor\par}
+\vspace{1cm}
+\end{titlepage}
+\tableofcontents
+\newpage
+\hypertarget{pendahuluan}{%
+\section{Pendahuluan}\label{pendahuluan}}
+
+Minggu lalu program kita hanya menampilkan teks di console. Hari ini
+kode Kotlin berjalan sebagai aplikasi Android sungguhan.
+
+Kita juga mempelajari hal yang sering membingungkan pemula:
+\textbf{mengapa data di layar bisa hilang ketika HP diputar?} Jawabannya
+ada pada \emph{lifecycle}, yaitu siklus hidup sebuah layar.
+
+\hypertarget{tujuan-pembelajaran}{%
+\subsection{Tujuan Pembelajaran}\label{tujuan-pembelajaran}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Membuat project Android dan menjalankannya di emulator atau HP.
+\item
+  Mengenali folder dan file penting dalam project.
+\item
+  Menjelaskan urutan \kode{on\allowbreak{}Create},
+  \kode{on\allowbreak{}Start}, \kode{on\allowbreak{}Resume},
+  \kode{on\allowbreak{}Pause}, \kode{on\allowbreak{}Stop}, dan
+  \kode{on\allowbreak{}Destroy}.
+\item
+  Membaca pesan aplikasi di Logcat.
+\item
+  Menyimpan data agar tidak hilang saat rotasi layar.
+\end{enumerate}
+
+\hypertarget{membuat-project-pertama}{%
+\section{Membuat Project Pertama}\label{membuat-project-pertama}}
+
+Project ini dipakai terus sampai Fase 1 selesai, jadi ikuti namanya
+persis agar kode contoh cocok.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Buka Android Studio, lalu klik \textbf{New Project}.
+\item
+  Pada bagian \textbf{Phone and Tablet}, pilih \textbf{Empty Views
+  Activity}.
+\item
+  Isi data berikut:
+\end{enumerate}
+
+\begin{center}\begin{tabular}{@{}ll@{}}
+\toprule\noalign{}
+Kolom & Isi \\
+\midrule\noalign{}
+Name & \kode{Presensi\allowbreak{}HMP} \\
+Package name &
+\kode{id.\allowbreak{}himatif.\allowbreak{}presensihmp} \\
+Language & Kotlin \\
+Minimum SDK & API 24 (Android 7.0) \\
+Build configuration language & Kotlin DSL \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  Klik \textbf{Finish}, lalu tunggu proses \emph{Gradle sync} sampai
+  selesai.
+\end{enumerate}
+
+\begin{catatan}
+
+Jangan tertukar dengan \textbf{Empty Activity}. Pilihan itu memakai
+Jetpack Compose, yaitu cara lain membuat tampilan. Bootcamp ini memakai
+XML, jadi pilih yang ada kata \textbf{Views}.
+
+\end{catatan}
+
+\begin{catatan}
+
+Gradle sync pertama mengunduh banyak file dan bisa memakan waktu lama.
+Ini normal. Gunakan koneksi yang stabil dan jangan menutup Android
+Studio.
+
+\end{catatan}
+
+Minimum SDK 24 dipilih karena library Firebase terbaru, yang kita pakai
+di pertemuan 5, membutuhkan minimal Android 7.0.
+
+\hypertarget{mengenal-struktur-project}{%
+\section{Mengenal Struktur Project}\label{mengenal-struktur-project}}
+
+Pastikan panel kiri menampilkan mode \textbf{Android}.
+
+\begin{lstlisting}
+app
+|-- manifests
+|   `-- AndroidManifest.xml      daftar layar dan izin aplikasi
+|-- kotlin+java
+|   `-- id.himatif.presensihmp
+|       `-- MainActivity.kt      logika layar
+`-- res
+    |-- layout
+    |   `-- activity_main.xml    tampilan layar
+    |-- mipmap                   ikon aplikasi
+    `-- values
+        |-- strings.xml          semua teks aplikasi
+        `-- themes.xml           warna dan gaya
+Gradle Scripts
+|-- build.gradle.kts (Project)   pengaturan seluruh project
+`-- build.gradle.kts (Module)    pengaturan aplikasi dan library
+\end{lstlisting}
+
+Satu layar biasanya terdiri dari dua file: \textbf{XML} untuk tampilan
+dan \textbf{Kotlin} untuk logika.
+
+\hypertarget{menjalankan-aplikasi}{%
+\section{Menjalankan Aplikasi}\label{menjalankan-aplikasi}}
+
+\hypertarget{pilihan-1-hp-android-disarankan}{%
+\subsection{Pilihan 1: HP Android
+(disarankan)}\label{pilihan-1-hp-android-disarankan}}
+
+Pilihan ini lebih ringan, terutama untuk laptop dengan RAM 8 GB.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Di HP, buka \textbf{Setelan}, lalu \textbf{Tentang ponsel}.
+\item
+  Ketuk \textbf{Nomor build} tujuh kali sampai muncul pesan bahwa mode
+  developer aktif.
+\item
+  Buka \textbf{Opsi developer}, lalu aktifkan \textbf{USB debugging}.
+\item
+  Sambungkan HP ke laptop dengan kabel data, lalu pilih \textbf{Izinkan}
+  di HP.
+\item
+  Pilih nama HP di bagian atas Android Studio, lalu klik \textbf{Run}.
+\end{enumerate}
+
+Letak menu dapat sedikit berbeda di setiap merek HP. Matikan kembali USB
+debugging setelah selesai belajar.
+
+\hypertarget{pilihan-2-emulator}{%
+\subsection{Pilihan 2: Emulator}\label{pilihan-2-emulator}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Buka \textbf{Device Manager}, lalu klik tombol tambah untuk membuat
+  perangkat virtual.
+\item
+  Pilih model HP dan versi Android yang disarankan.
+\item
+  Jalankan emulator, lalu klik \textbf{Run}.
+\end{enumerate}
+
+Google mensyaratkan RAM minimal 16 GB untuk menjalankan Android Studio
+bersama emulator. Dengan RAM 8 GB, gunakan HP.
+
+\hypertarget{activity-dan-lifecycle}{%
+\section{Activity dan Lifecycle}\label{activity-dan-lifecycle}}
+
+\textbf{Activity} adalah satu layar aplikasi. Android yang menentukan
+kapan layar dibuat, disembunyikan, atau dihancurkan. Setiap perubahan
+memanggil satu fungsi:
+
+\begin{center}\begin{tabular}{@{}lll@{}}
+\toprule\noalign{}
+Fungsi & Kapan dipanggil & Ibarat toko \\
+\midrule\noalign{}
+\kode{on\allowbreak{}Create} & Layar dibuat & Menata barang \\
+\kode{on\allowbreak{}Start} & Layar mulai terlihat & Pintu dibuka \\
+\kode{on\allowbreak{}Resume} & Layar siap disentuh & Melayani pembeli \\
+\kode{on\allowbreak{}Pause} & Layar kehilangan fokus & Penjual menoleh
+sebentar \\
+\kode{on\allowbreak{}Stop} & Layar tidak terlihat & Pintu ditutup \\
+\kode{on\allowbreak{}Destroy} & Layar dihancurkan & Toko dibongkar \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Urutannya pada beberapa kejadian umum:
+
+\begin{center}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Kejadian
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fungsi yang dipanggil
+\end{minipage} \\
+\midrule\noalign{}
+Aplikasi dibuka & \kode{on\allowbreak{}Create},
+\kode{on\allowbreak{}Start}, \kode{on\allowbreak{}Resume} \\
+Tombol Home ditekan & \kode{on\allowbreak{}Pause},
+\kode{on\allowbreak{}Stop} \\
+Kembali ke aplikasi & \kode{on\allowbreak{}Start},
+\kode{on\allowbreak{}Resume} \\
+Layar diputar & \kode{on\allowbreak{}Pause}, \kode{on\allowbreak{}Stop},
+\kode{on\allowbreak{}Destroy}, lalu \kode{on\allowbreak{}Create},
+\kode{on\allowbreak{}Start}, \kode{on\allowbreak{}Resume} \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Baris terakhir adalah kuncinya. \textbf{Saat layar diputar, Activity
+dihancurkan lalu dibuat ulang.} Semua variabel di dalamnya kembali ke
+nilai awal.
+
+\hypertarget{praktik-terpandu}{%
+\section{Praktik Terpandu}\label{praktik-terpandu}}
+
+Kode lengkap ada di folder \kode{contoh/\allowbreak{}app}.
+
+\textbf{Langkah 1. Ubah tampilan.} Salin isi
+\kode{activity\_main.\allowbreak{}xml} dan
+\kode{strings.\allowbreak{}xml} dari folder contoh. Layar akan berisi
+teks sapaan, angka hitungan, dan tombol.
+
+\textbf{Langkah 2. Tulis log.} Di
+\kode{Main\allowbreak{}Activity.\allowbreak{}kt}, tambahkan log pada
+setiap fase:
+
+\begin{lstlisting}[language=Kotlin]
+override fun onStart() {
+    super.onStart()
+    Log.d(TAG, "onStart: layar mulai terlihat")
+}
+\end{lstlisting}
+
+\kode{super.\allowbreak{}on\allowbreak{}Start()} wajib ada karena
+Android juga punya pekerjaan sendiri di fase itu.
+
+\textbf{Langkah 3. Buka Logcat.} Jalankan aplikasi, buka panel
+\textbf{Logcat} di bagian bawah, lalu ketik filter berikut:
+
+\begin{lstlisting}
+tag:LifecycleAMOLED
+\end{lstlisting}
+
+Tekan tombol Home, kembali ke aplikasi, lalu putar layar. Cocokkan
+urutan log dengan tabel di atas.
+
+\textbf{Langkah 4. Buat tombol hitungan.}
+
+\begin{lstlisting}[language=Kotlin]
+private var hitungan = 0
+
+btnTambah.setOnClickListener {
+    hitungan++
+    tvHitungan.text = getString(R.string.hitungan, hitungan)
+}
+\end{lstlisting}
+
+Tekan tombol beberapa kali, lalu putar layar. Hitungan kembali ke 0.
+
+\textbf{Langkah 5. Selamatkan data.} Sebelum layar dihancurkan
+sementara, Android memanggil
+\kode{on\allowbreak{}Save\allowbreak{}Instance\allowbreak{}State}.
+Titipkan data di sana, lalu ambil kembali di
+\kode{on\allowbreak{}Create}.
+
+\begin{lstlisting}[language=Kotlin]
+override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putInt(KUNCI_HITUNGAN, hitungan)
+}
+
+// di dalam onCreate:
+hitungan = savedInstanceState?.getInt(KUNCI_HITUNGAN) ?: 0
+\end{lstlisting}
+
+Baris terakhir memakai null safety dari minggu lalu. Saat aplikasi
+pertama dibuka, \kode{saved\allowbreak{}Instance\allowbreak{}State}
+bernilai \kode{null}, sehingga dipakai nilai cadangan 0.
+
+\begin{catatan}
+
+\kode{on\allowbreak{}Save\allowbreak{}Instance\allowbreak{}State} hanya
+untuk data kecil dan sementara. Data yang harus tetap ada setelah
+aplikasi ditutup perlu disimpan di database. Itu akan kita lakukan
+dengan Firebase.
+
+\end{catatan}
+
+\hypertarget{rangkuman}{%
+\section{Rangkuman}\label{rangkuman}}
+
+\begin{itemize}
+\tightlist
+\item
+  Satu layar terdiri dari XML untuk tampilan dan Kotlin untuk logika.
+\item
+  Activity memiliki siklus hidup yang diatur Android.
+\item
+  Rotasi layar menghancurkan Activity dan membuatnya kembali.
+\item
+  Logcat adalah tempat pertama yang dibuka ketika aplikasi bermasalah.
+\end{itemize}
+
+\hypertarget{untuk-pemateri-rencana-90-menit}{%
+\section{Untuk Pemateri: Rencana 90
+Menit}\label{untuk-pemateri-rencana-90-menit}}
+
+\begin{center}\begin{tabular}{@{}ll@{}}
+\toprule\noalign{}
+Waktu & Kegiatan \\
+\midrule\noalign{}
+10 menit & Review kalkulator, cek instalasi Android Studio \\
+15 menit & Membuat project dan mengenal strukturnya \\
+15 menit & Menjalankan di HP atau emulator \\
+15 menit & Lifecycle, diperagakan langsung dengan Logcat \\
+25 menit & Praktik hitungan dan
+\kode{on\allowbreak{}Save\allowbreak{}Instance\allowbreak{}State} \\
+10 menit & Cek pemahaman dan penjelasan tugas \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Minta peserta menyelesaikan instalasi \textbf{sebelum} pertemuan. Jika
+tidak, waktu habis untuk mengunduh.
+\end{document}

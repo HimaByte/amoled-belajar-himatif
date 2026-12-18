@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Presensi HMP</string>
+
+    <!-- Layar login -->
+    <string name="logo_aplikasi">Logo aplikasi</string>
+    <string name="judul_login">Masuk ke Presensi HMP</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="masuk">Masuk</string>
+    <string name="belum_punya_akun">Belum punya akun? Daftar</string>
+    <string name="isi_semua">Email dan password wajib diisi</string>
+
+    <!-- Halaman utama -->
+    <string name="sapaan">Halo, %1$s</string>
+    <string name="tamu">Tamu</string>
+    <string name="jumlah_masuk">Tombol Masuk ditekan: %1$d kali</string>
+    <string name="tentang">Tentang aplikasi</string>
+    <string name="keluar">Keluar</string>
+
+    <!-- Fragment info -->
+    <string name="info_singkat">Presensi HMP dibuat oleh Study Club AMOLED.</string>
+    <string name="info_lengkap">Aplikasi ini membantu presensi kegiatan HMP lewat QR Code dan menampilkan kalender kegiatan.</string>
+    <string name="selengkapnya">Selengkapnya</string>
+</resources>

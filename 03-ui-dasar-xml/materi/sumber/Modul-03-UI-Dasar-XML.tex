@@ -1,0 +1,355 @@
+\documentclass[12pt,a4paper]{article}
+% Sumber modul AMOLED. Compile dengan pdflatex (TeX Live atau Overleaf), dua kali.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{indonesian.ldf}{\usepackage[indonesian]{babel}}{\hyphenpenalty=10000 \exhyphenpenalty=10000 \AtBeginDocument{\renewcommand{\contentsname}{Daftar Isi}}}
+\usepackage{geometry,setspace,parskip,titlesec,xcolor,listings,enumitem,fancyhdr}
+\usepackage{booktabs,array,calc,tcolorbox,microtype}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\tcbuselibrary{breakable}
+\geometry{left=2.7cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\definecolor{amoledgreen}{RGB}{16,92,66}
+\definecolor{softgreen}{RGB}{232,244,238}
+\definecolor{codebg}{RGB}{246,248,247}
+\definecolor{codeborder}{RGB}{208,220,214}
+\definecolor{darkgray}{RGB}{55,65,75}
+\definecolor{warningyellow}{RGB}{255,247,220}
+\definecolor{warningborder}{RGB}{214,170,60}
+\hypersetup{colorlinks=true,linkcolor=amoledgreen,urlcolor=amoledgreen,pdftitle={UI Dasar dengan XML},pdfauthor={Study Club AMOLED}}
+\titleformat{\section}{\Large\bfseries\color{amoledgreen}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkgray}}{\thesubsection}{0.6em}{}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\newcommand{\kode}[1]{\texttt{\small #1}}
+\newcommand{\real}[1]{#1}
+\newcounter{none}
+\renewcommand{\arraystretch}{1.25}
+\newtcolorbox{catatan}{breakable,colback=warningyellow,colframe=warningborder,arc=1.5mm,boxrule=0.6pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=10pt,after skip=10pt}
+\lstdefinelanguage{Kotlin}{morekeywords={val,var,fun,class,data,return,if,else,when,is,null,true,false,override,private,const,companion,object,import,package,for,in,while,super,this,or,lateinit},sensitive=true,morecomment=[l]{//},morestring=[b]"}
+\lstset{backgroundcolor=\color{codebg},basicstyle=\ttfamily\small,keywordstyle=\color{amoledgreen}\bfseries,commentstyle=\color{gray},stringstyle=\color{brown!80!black},frame=single,rulecolor=\color{codeborder},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=4,xleftmargin=8pt,xrightmargin=8pt,aboveskip=10pt,belowskip=8pt}
+\usepackage{needspace}
+\let\sectionasli\section
+\renewcommand{\section}{\needspace{9\baselineskip}\sectionasli}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{\small PROJECT AMOLED}\rhead{\small Pertemuan 3}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large\bfseries PROJECT AMOLED\par}
+\vspace{1.5cm}
+{\Huge\bfseries\color{amoledgreen} UI Dasar dengan XML\par}
+\vspace{0.6cm}
+{\Large Fase 1 Fondasi -- Pertemuan 3\par}
+\vspace{1.5cm}
+\begin{tcolorbox}[colback=softgreen,colframe=amoledgreen,width=0.85\textwidth,arc=2mm,boxrule=0.8pt]
+\centering\textbf{Fokus Belajar}\par\smallskip Menyusun halaman login dengan komponen dasar dan ConstraintLayout.
+\end{tcolorbox}
+\vfill
+{\large Study Club AMOLED (Android Mobile Developer)\par}
+\vspace{0.3cm}
+{\large HIMATIF Universitas Darussalam Gontor\par}
+\vspace{1cm}
+\end{titlepage}
+\tableofcontents
+\newpage
+\hypertarget{pendahuluan}{%
+\section{Pendahuluan}\label{pendahuluan}}
+
+Aplikasi yang logikanya bagus tetap sulit dipakai jika tampilannya
+berantakan. Hari ini kita membuat \textbf{halaman login} untuk Presensi
+HMP. Tombolnya belum berfungsi karena fokus kita adalah menyusun
+tampilan.
+
+\hypertarget{tujuan-pembelajaran}{%
+\subsection{Tujuan Pembelajaran}\label{tujuan-pembelajaran}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Memakai \kode{Text\allowbreak{}View}, \kode{Edit\allowbreak{}Text},
+  \kode{Button}, dan \kode{Image\allowbreak{}View}.
+\item
+  Membedakan \kode{match\_parent}, \kode{wrap\_content}, dan ukuran
+  tetap.
+\item
+  Menyusun elemen dengan \kode{Constraint\allowbreak{}Layout}.
+\item
+  Menyimpan teks di \kode{strings.\allowbreak{}xml}.
+\end{enumerate}
+
+\hypertarget{cara-kerja-layout-xml}{%
+\section{Cara Kerja Layout XML}\label{cara-kerja-layout-xml}}
+
+Tampilan ditulis sebagai elemen di dalam elemen. Elemen pembungkus
+disebut \textbf{parent}, dan elemen di dalamnya disebut \textbf{child}.
+
+\begin{lstlisting}[language=XML]
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/halo" />
+
+</LinearLayout>
+\end{lstlisting}
+
+Jika kamu pernah belajar HTML di DAWET, polanya mirip: ada tag, ada
+atribut, dan ada susunan bertingkat.
+
+File layout dapat dilihat dalam tiga mode: \textbf{Code},
+\textbf{Split}, dan \textbf{Design}. Gunakan \textbf{Split} agar kode
+dan hasilnya terlihat bersamaan.
+
+\hypertarget{komponen-dasar}{%
+\section{Komponen Dasar}\label{komponen-dasar}}
+
+\begin{center}\begin{tabular}{@{}lll@{}}
+\toprule\noalign{}
+Komponen & Fungsi & Atribut penting \\
+\midrule\noalign{}
+\kode{Text\allowbreak{}View} & Menampilkan teks & \kode{text},
+\kode{text\allowbreak{}Size}, \kode{text\allowbreak{}Style} \\
+\kode{Edit\allowbreak{}Text} & Menerima ketikan & \kode{hint},
+\kode{input\allowbreak{}Type} \\
+\kode{Button} & Tombol & \kode{text} \\
+\kode{Image\allowbreak{}View} & Gambar & \kode{src},
+\kode{content\allowbreak{}Description} \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+\kode{input\allowbreak{}Type} menentukan jenis keyboard dan perilaku
+kolom:
+
+\begin{lstlisting}[language=XML]
+<EditText
+    android:id="@+id/etPassword"
+    android:hint="@string/password"
+    android:inputType="textPassword" />
+\end{lstlisting}
+
+\begin{itemize}
+\tightlist
+\item
+  \kode{text\allowbreak{}Email\allowbreak{}Address} menampilkan keyboard
+  dengan tombol \kode{@}.
+\item
+  \kode{text\allowbreak{}Password} menyamarkan huruf yang diketik.
+\end{itemize}
+
+\kode{content\allowbreak{}Description} dibacakan oleh pembaca layar
+untuk pengguna tunanetra. Isi untuk setiap gambar yang bermakna.
+
+\hypertarget{memberi-nama-dengan-id}{%
+\subsection{Memberi Nama dengan id}\label{memberi-nama-dengan-id}}
+
+\kode{android:id="@+id/\allowbreak{}btn\allowbreak{}Masuk"} memberi nama
+pada elemen agar bisa dipanggil dari Kotlin. AMOLED memakai awalan
+singkat supaya jenisnya langsung terbaca:
+
+\begin{center}\begin{tabular}{@{}lll@{}}
+\toprule\noalign{}
+Awalan & Komponen & Contoh \\
+\midrule\noalign{}
+\kode{tv} & TextView & \kode{tv\allowbreak{}Judul} \\
+\kode{et} & EditText & \kode{et\allowbreak{}Email} \\
+\kode{btn} & Button & \kode{btn\allowbreak{}Masuk} \\
+\kode{img} & ImageView & \kode{img\allowbreak{}Logo} \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+\hypertarget{ukuran-dan-jarak}{%
+\section{Ukuran dan Jarak}\label{ukuran-dan-jarak}}
+
+\begin{center}\begin{tabular}{@{}ll@{}}
+\toprule\noalign{}
+Nilai & Arti \\
+\midrule\noalign{}
+\kode{match\_parent} & Sebesar pembungkusnya \\
+\kode{wrap\_content} & Secukupnya, mengikuti isi \\
+\kode{96dp} & Ukuran tetap \\
+\kode{0dp} & Khusus ConstraintLayout: mengikuti constraint \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Dua satuan yang dipakai di Android:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{dp} untuk ukuran dan jarak. Hasilnya terlihat setara di layar
+  dengan kerapatan piksel berbeda.
+\item
+  \textbf{sp} untuk ukuran huruf. Ukurannya mengikuti setelan huruf yang
+  dipilih pengguna.
+\end{itemize}
+
+Jarak \textbf{di luar} elemen disebut \kode{margin}, sedangkan jarak
+\textbf{di dalam} elemen disebut \kode{padding}.
+
+\begin{catatan}
+
+Target sentuh sebaiknya minimal 48dp agar mudah ditekan jari. Karena itu
+kolom dan tautan di contoh memakai \kode{min\allowbreak{}Height="48dp"}.
+
+\end{catatan}
+
+\hypertarget{constraintlayout}{%
+\section{ConstraintLayout}\label{constraintlayout}}
+
+\kode{Constraint\allowbreak{}Layout} menyusun elemen dengan cara
+mengaitkan sisinya ke elemen lain. Bayangkan setiap sisi punya tali yang
+ditambatkan ke sesuatu.
+
+\begin{lstlisting}[language=XML]
+<Button
+    android:id="@+id/btnMasuk"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="24dp"
+    android:text="@string/masuk"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/etPassword" />
+\end{lstlisting}
+
+Cara membacanya: "sisi \textbf{atas} tombol menempel ke sisi
+\textbf{bawah} \kode{et\allowbreak{}Password}".
+
+\begin{center}\begin{tabular}{@{}ll@{}}
+\toprule\noalign{}
+Constraint & Arti \\
+\midrule\noalign{}
+\kode{Top\_to\allowbreak{}Top\allowbreak{}Of="parent"} & Atas menempel
+ke atas pembungkus \\
+\kode{Top\_to\allowbreak{}Bottom\allowbreak{}Of="@id/\allowbreak{}x"} &
+Berada di bawah elemen x \\
+\kode{Start\_to\allowbreak{}Start\allowbreak{}Of="parent"} & Kiri
+menempel ke kiri pembungkus \\
+\kode{End\_to\allowbreak{}End\allowbreak{}Of="parent"} & Kanan menempel
+ke kanan pembungkus \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Dua aturan yang perlu diingat:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Setiap elemen butuh minimal \textbf{satu constraint horizontal dan
+  satu vertikal}. Jika tidak, elemen melompat ke pojok kiri atas ketika
+  aplikasi dijalankan.
+\item
+  Jika kiri dan kanan sama-sama dikaitkan, \kode{wrap\_content} membuat
+  elemen berada di tengah, sedangkan \kode{0dp} membuatnya melebar
+  penuh.
+\end{enumerate}
+
+\hypertarget{teks-di-strings.xml}{%
+\section{Teks di strings.xml}\label{teks-di-strings.xml}}
+
+Jangan menulis teks langsung di layout. Simpan di
+\kode{res/\allowbreak{}values/\allowbreak{}strings.\allowbreak{}xml}:
+
+\begin{lstlisting}[language=XML]
+<string name="masuk">Masuk</string>
+\end{lstlisting}
+
+Lalu panggil dengan \kode{@string/\allowbreak{}masuk}. Manfaatnya, semua
+teks terkumpul di satu tempat, mudah diperbaiki, dan mudah
+diterjemahkan.
+
+\hypertarget{praktik-terpandu-halaman-login}{%
+\section{Praktik Terpandu: Halaman
+Login}\label{praktik-terpandu-halaman-login}}
+
+\textbf{Langkah 1.} Klik kanan pada package, pilih \textbf{New},
+\textbf{Activity}, \textbf{Empty Views Activity}. Beri nama
+\kode{Login\allowbreak{}Activity}.
+
+\textbf{Langkah 2.} Buka
+\kode{Android\allowbreak{}Manifest.\allowbreak{}xml}. Pindahkan blok
+\kode{<intent-filter>} dari \kode{Main\allowbreak{}Activity} ke
+\kode{Login\allowbreak{}Activity} agar layar login terbuka pertama kali.
+Ubah juga \kode{android:exported} menjadi \kode{true} pada
+\kode{Login\allowbreak{}Activity} dan \kode{false} pada
+\kode{Main\allowbreak{}Activity}.
+
+\begin{lstlisting}[language=XML]
+<activity
+    android:name=".LoginActivity"
+    android:exported="true">
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+    </intent-filter>
+</activity>
+
+<activity
+    android:name=".MainActivity"
+    android:exported="false" />
+\end{lstlisting}
+
+\textbf{Langkah 3.} Tambahkan teks yang dibutuhkan ke
+\kode{strings.\allowbreak{}xml}.
+
+\textbf{Langkah 4.} Susun \kode{activity\_login.\allowbreak{}xml} dari
+atas ke bawah: logo, judul, email, password, tombol, lalu tautan daftar.
+Jalankan aplikasi setiap selesai menambah satu elemen.
+
+\textbf{Langkah 5.} Bandingkan hasilmu dengan
+\kode{contoh/\allowbreak{}app/\allowbreak{}src/\allowbreak{}main/\allowbreak{}res/\allowbreak{}layout/\allowbreak{}activity\_login.\allowbreak{}xml}.
+
+Layout contoh dibungkus \kode{Scroll\allowbreak{}View} dengan
+\kode{fits\allowbreak{}System\allowbreak{}Windows="true"}.
+\kode{Scroll\allowbreak{}View} membuat form bisa digulir saat keyboard
+muncul. \kode{fits\allowbreak{}System\allowbreak{}Windows} mencegah isi
+tertutup status bar, karena Android versi baru menggambar aplikasi
+sampai ke tepi layar.
+
+\hypertarget{rangkuman}{%
+\section{Rangkuman}\label{rangkuman}}
+
+\begin{itemize}
+\tightlist
+\item
+  Tampilan Android disusun dari elemen yang bertingkat.
+\item
+  Gunakan \kode{dp} untuk ukuran dan \kode{sp} untuk huruf.
+\item
+  Setiap elemen di ConstraintLayout butuh constraint horizontal dan
+  vertikal.
+\item
+  Semua teks disimpan di \kode{strings.\allowbreak{}xml}.
+\end{itemize}
+
+\hypertarget{untuk-pemateri-rencana-90-menit}{%
+\section{Untuk Pemateri: Rencana 90
+Menit}\label{untuk-pemateri-rencana-90-menit}}
+
+\begin{center}\begin{tabular}{@{}ll@{}}
+\toprule\noalign{}
+Waktu & Kegiatan \\
+\midrule\noalign{}
+10 menit & Review lifecycle dan tugas \\
+15 menit & Komponen dasar, ukuran, dan jarak \\
+20 menit & ConstraintLayout, mulai dari dua elemen \\
+35 menit & Praktik halaman login \\
+10 menit & Saling menilai tampilan, cek pemahaman, tugas \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Cara cepat menjelaskan constraint: hapus salah satu constraint saat
+demo, lalu jalankan aplikasinya dan tunjukkan akibatnya.
+\end{document}

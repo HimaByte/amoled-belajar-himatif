@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Presensi HMP</string>
+
+    <!-- Dari pertemuan 2 -->
+    <string name="halo">Halo, AMOLED!</string>
+    <string name="hitungan">Hitungan: %1$d</string>
+    <string name="tambah">Tambah</string>
+
+    <!-- Layar login -->
+    <string name="logo_aplikasi">Logo aplikasi</string>
+    <string name="judul_login">Masuk ke Presensi HMP</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="masuk">Masuk</string>
+    <string name="belum_punya_akun">Belum punya akun? Daftar</string>
+</resources>

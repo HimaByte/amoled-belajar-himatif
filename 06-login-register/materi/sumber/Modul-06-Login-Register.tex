@@ -1,0 +1,337 @@
+\documentclass[12pt,a4paper]{article}
+% Sumber modul AMOLED. Compile dengan pdflatex (TeX Live atau Overleaf), dua kali.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{indonesian.ldf}{\usepackage[indonesian]{babel}}{\hyphenpenalty=10000 \exhyphenpenalty=10000 \AtBeginDocument{\renewcommand{\contentsname}{Daftar Isi}}}
+\usepackage{geometry,setspace,parskip,titlesec,xcolor,listings,enumitem,fancyhdr}
+\usepackage{booktabs,array,calc,tcolorbox,microtype}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\tcbuselibrary{breakable}
+\geometry{left=2.7cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\definecolor{amoledgreen}{RGB}{16,92,66}
+\definecolor{softgreen}{RGB}{232,244,238}
+\definecolor{codebg}{RGB}{246,248,247}
+\definecolor{codeborder}{RGB}{208,220,214}
+\definecolor{darkgray}{RGB}{55,65,75}
+\definecolor{warningyellow}{RGB}{255,247,220}
+\definecolor{warningborder}{RGB}{214,170,60}
+\hypersetup{colorlinks=true,linkcolor=amoledgreen,urlcolor=amoledgreen,pdftitle={Login dan Register},pdfauthor={Study Club AMOLED}}
+\titleformat{\section}{\Large\bfseries\color{amoledgreen}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkgray}}{\thesubsection}{0.6em}{}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\newcommand{\kode}[1]{\texttt{\small #1}}
+\newcommand{\real}[1]{#1}
+\newcounter{none}
+\renewcommand{\arraystretch}{1.25}
+\newtcolorbox{catatan}{breakable,colback=warningyellow,colframe=warningborder,arc=1.5mm,boxrule=0.6pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=10pt,after skip=10pt}
+\lstdefinelanguage{Kotlin}{morekeywords={val,var,fun,class,data,return,if,else,when,is,null,true,false,override,private,const,companion,object,import,package,for,in,while,super,this,or,lateinit},sensitive=true,morecomment=[l]{//},morestring=[b]"}
+\lstset{backgroundcolor=\color{codebg},basicstyle=\ttfamily\small,keywordstyle=\color{amoledgreen}\bfseries,commentstyle=\color{gray},stringstyle=\color{brown!80!black},frame=single,rulecolor=\color{codeborder},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=4,xleftmargin=8pt,xrightmargin=8pt,aboveskip=10pt,belowskip=8pt}
+\usepackage{needspace}
+\let\sectionasli\section
+\renewcommand{\section}{\needspace{9\baselineskip}\sectionasli}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{\small PROJECT AMOLED}\rhead{\small Pertemuan 6}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large\bfseries PROJECT AMOLED\par}
+\vspace{1.5cm}
+{\Huge\bfseries\color{amoledgreen} Login dan Register\par}
+\vspace{0.6cm}
+{\Large Fase 1 Fondasi -- Pertemuan 6\par}
+\vspace{1.5cm}
+\begin{tcolorbox}[colback=softgreen,colframe=amoledgreen,width=0.85\textwidth,arc=2mm,boxrule=0.8pt]
+\centering\textbf{Fokus Belajar}\par\smallskip Membuat fitur daftar, login, dan keluar yang terhubung ke Firebase.
+\end{tcolorbox}
+\vfill
+{\large Study Club AMOLED (Android Mobile Developer)\par}
+\vspace{0.3cm}
+{\large HIMATIF Universitas Darussalam Gontor\par}
+\vspace{1cm}
+\end{titlepage}
+\tableofcontents
+\newpage
+\hypertarget{pendahuluan}{%
+\section{Pendahuluan}\label{pendahuluan}}
+
+Ini pertemuan terakhir Fase 1. Halaman login yang selama ini hanya
+tampilan akan benar-benar terhubung ke server. Setelah ini, aplikasimu
+sudah bisa mendaftarkan pengguna, memeriksa password, dan mengingat
+siapa yang sedang login.
+
+\hypertarget{tujuan-pembelajaran}{%
+\subsection{Tujuan Pembelajaran}\label{tujuan-pembelajaran}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Mendaftarkan pengguna dengan
+  \kode{create\allowbreak{}User\allowbreak{}With\allowbreak{}Email\allowbreak{}And\allowbreak{}Password}.
+\item
+  Memproses login dengan
+  \kode{sign\allowbreak{}In\allowbreak{}With\allowbreak{}Email\allowbreak{}And\allowbreak{}Password}.
+\item
+  Menampilkan pesan error yang mudah dipahami.
+\item
+  Menjaga pengguna tetap login dan menyediakan tombol keluar.
+\end{enumerate}
+
+\hypertarget{alur-aplikasi}{%
+\section{Alur Aplikasi}\label{alur-aplikasi}}
+
+\begin{lstlisting}
+Buka aplikasi
+     |
+Sudah login? --- ya ---> Halaman utama ---> Keluar ---.
+     |                        ^                       |
+   belum                      |                       |
+     |                        |                       |
+Halaman login --- berhasil ---'                       |
+     ^  |                                             |
+     |  `--- Daftar ---> Halaman daftar ---> Halaman utama
+     |                                                |
+     `------------------------------------------------'
+\end{lstlisting}
+
+\hypertarget{proses-yang-butuh-waktu}{%
+\section{Proses yang Butuh Waktu}\label{proses-yang-butuh-waktu}}
+
+Menghubungi server membutuhkan waktu. Jika aplikasi diam menunggu, layar
+akan macet. Karena itu, Firebase bekerja di belakang layar lalu memberi
+kabar setelah selesai. Cara ini disebut \textbf{asynchronous}.
+
+\begin{lstlisting}[language=Kotlin]
+auth.signInWithEmailAndPassword(email, password)
+    .addOnCompleteListener(this) { task ->
+        // dijalankan NANTI, setelah server menjawab
+    }
+
+// baris di sini dijalankan LEBIH DULU
+\end{lstlisting}
+
+Ibarat memesan makanan: kamu memesan, duduk, lalu dipanggil ketika
+makanan siap. Kode di dalam kurung kurawal adalah apa yang kamu lakukan
+saat dipanggil.
+
+\hypertarget{mendaftar}{%
+\section{Mendaftar}\label{mendaftar}}
+
+\begin{lstlisting}[language=Kotlin]
+auth.createUserWithEmailAndPassword(email, password)
+    .addOnCompleteListener(this) { task ->
+        if (task.isSuccessful) {
+            bukaHalamanUtama()
+        } else {
+            tampilkanPesan(getString(pesanError(task.exception)))
+        }
+    }
+\end{lstlisting}
+
+Setelah pendaftaran berhasil, pengguna otomatis dianggap sudah login.
+
+\hypertarget{periksa-input-sebelum-ke-server}{%
+\subsection{Periksa Input Sebelum ke
+Server}\label{periksa-input-sebelum-ke-server}}
+
+\begin{lstlisting}[language=Kotlin]
+when {
+    email.isEmpty() || password.isEmpty() -> // pesan: wajib diisi
+    password.length < 6 ->                   // pesan: minimal 6 karakter
+    password != ulangi ->                    // pesan: tidak sama
+    else -> daftar(email, password)
+}
+\end{lstlisting}
+
+Pemeriksaan ini membuat pesan muncul seketika. Selain itu, Firebase akan
+membuat aplikasi crash jika menerima email atau password kosong.
+
+\hypertarget{login}{%
+\section{Login}\label{login}}
+
+Kodenya hampir sama, hanya nama fungsinya yang berbeda:
+
+\begin{lstlisting}[language=Kotlin]
+btnMasuk.isEnabled = false
+
+auth.signInWithEmailAndPassword(email, password)
+    .addOnCompleteListener(this) { task ->
+        btnMasuk.isEnabled = true
+        if (task.isSuccessful) bukaHalamanUtama()
+        else tampilkanPesan(getString(pesanError(task.exception)))
+    }
+\end{lstlisting}
+
+Tombol dimatikan selama proses berjalan agar pengguna tidak menekannya
+berkali-kali.
+
+\hypertarget{menangani-error}{%
+\section{Menangani Error}\label{menangani-error}}
+
+Pesan asli Firebase berbahasa Inggris dan teknis. Kita ubah menjadi
+kalimat yang jelas.
+
+\begin{center}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Error dari Firebase
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Penyebab
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pesan untuk pengguna
+\end{minipage} \\
+\midrule\noalign{}
+\kode{...User\allowbreak{}Collision\allowbreak{}Exception} & Email sudah
+dipakai & Email ini sudah terdaftar \\
+\kode{...Weak\allowbreak{}Password\allowbreak{}Exception} & Password
+terlalu lemah & Password minimal 6 karakter \\
+\kode{...Invalid\allowbreak{}Credentials\allowbreak{}Exception} & Email
+atau password salah & Email atau password salah \\
+\kode{Firebase\allowbreak{}Network\allowbreak{}Exception} & Internet
+mati & Tidak ada koneksi internet \\
+\kode{...Too\allowbreak{}Many\allowbreak{}Requests\allowbreak{}Exception}
+& Terlalu sering mencoba & Tunggu beberapa saat \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+\begin{lstlisting}[language=Kotlin]
+fun pesanError(error: Exception?): Int = when (error) {
+    is FirebaseAuthWeakPasswordException -> R.string.error_password_lemah
+    is FirebaseAuthUserCollisionException -> R.string.error_email_terdaftar
+    is FirebaseAuthInvalidCredentialsException ->
+        R.string.error_email_password
+    is FirebaseNetworkException -> R.string.error_internet
+    else -> R.string.error_umum
+}
+\end{lstlisting}
+
+Urutannya penting. \kode{Weak\allowbreak{}Password} adalah jenis khusus
+dari \kode{Invalid\allowbreak{}Credentials}. Jika ditaruh di bawah,
+\kode{when} sudah berhenti lebih dulu di
+\kode{Invalid\allowbreak{}Credentials}.
+
+\begin{catatan}
+
+\textbf{Mengapa tidak ada pesan "email belum terdaftar"?} Project
+Firebase baru memakai perlindungan yang menyamakan error untuk email
+tidak terdaftar dan password salah. Tujuannya agar orang jahat tidak
+bisa menebak email siapa saja yang terdaftar. Jadi pesan "Email atau
+password salah" memang sudah tepat.
+
+\end{catatan}
+
+\hypertarget{menyimpan-status-login}{%
+\section{Menyimpan Status Login}\label{menyimpan-status-login}}
+
+Firebase menyimpan status login secara otomatis, bahkan setelah aplikasi
+ditutup. Kita cukup memeriksanya saat layar login dibuka:
+
+\begin{lstlisting}[language=Kotlin]
+override fun onStart() {
+    super.onStart()
+    if (auth.currentUser != null) bukaHalamanUtama()
+}
+\end{lstlisting}
+
+Untuk keluar:
+
+\begin{lstlisting}[language=Kotlin]
+auth.signOut()
+\end{lstlisting}
+
+\hypertarget{merapikan-tumpukan-layar}{%
+\subsection{Merapikan Tumpukan Layar}\label{merapikan-tumpukan-layar}}
+
+Setelah login, tombol Back seharusnya tidak kembali ke halaman login.
+Panggil \kode{finish()} setelah membuka halaman utama.
+
+Dari halaman daftar, ada dua layar yang harus dibuang: daftar dan login.
+Gunakan dua penanda berikut untuk mengosongkan tumpukan:
+
+\begin{lstlisting}[language=Kotlin]
+intent.flags =
+    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+\end{lstlisting}
+
+\hypertarget{praktik-terpandu}{%
+\section{Praktik Terpandu}\label{praktik-terpandu}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Buat \kode{Register\allowbreak{}Activity} beserta
+  \kode{activity\_register.\allowbreak{}xml}. Kamu bisa menyalin layout
+  login, lalu menambah kolom \textbf{Ulangi password}.
+\item
+  Buat file \kode{Pesan\allowbreak{}Error.\allowbreak{}kt}.
+\item
+  Hubungkan halaman daftar dengan Firebase. Uji dengan satu email baru.
+\item
+  Buka Firebase Console, \textbf{Authentication}, tab \textbf{Users}.
+  Email itu harus muncul di sana.
+\item
+  Hubungkan halaman login. Uji dengan password benar dan password salah.
+\item
+  Tambahkan pemeriksaan \kode{current\allowbreak{}User} dan tombol
+  \textbf{Keluar}.
+\item
+  Tutup aplikasi sepenuhnya, lalu buka lagi. Halaman utama harus
+  langsung terbuka.
+\end{enumerate}
+
+\hypertarget{daftar-uji}{%
+\subsection{Daftar Uji}\label{daftar-uji}}
+
+\begin{center}\begin{tabular}{@{}ll@{}}
+\toprule\noalign{}
+Percobaan & Hasil yang benar \\
+\midrule\noalign{}
+Kolom dikosongkan & Pesan wajib diisi, tidak crash \\
+Daftar dengan email yang sama dua kali & Pesan email sudah terdaftar \\
+Password 3 karakter & Pesan minimal 6 karakter \\
+Password salah & Pesan email atau password salah \\
+Internet dimatikan & Pesan tidak ada koneksi \\
+Aplikasi ditutup lalu dibuka & Tetap login \\
+Tekan Keluar, lalu Back & Tidak kembali ke halaman utama \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+\hypertarget{rangkuman-fase-1}{%
+\section{Rangkuman Fase 1}\label{rangkuman-fase-1}}
+
+Kamu sudah membangun aplikasi yang punya tampilan, beberapa layar, dan
+login ke server. Fondasi ini dipakai terus di Fase 2, ketika kita
+menambahkan scan QR dan kalender kegiatan.
+
+Jika lifecycle atau Firebase masih membingungkan, ulangi dulu pertemuan
+2 dan 5. Keduanya paling sering dibutuhkan di fase berikutnya.
+
+\hypertarget{untuk-pemateri-rencana-90-menit}{%
+\section{Untuk Pemateri: Rencana 90
+Menit}\label{untuk-pemateri-rencana-90-menit}}
+
+\begin{center}\begin{tabular}{@{}ll@{}}
+\toprule\noalign{}
+Waktu & Kegiatan \\
+\midrule\noalign{}
+10 menit & Pastikan koneksi Firebase semua peserta berjalan \\
+10 menit & Alur aplikasi dan konsep asynchronous \\
+25 menit & Praktik daftar, lalu cek di Firebase Console \\
+20 menit & Praktik login dan pesan error \\
+10 menit & Status login dan tombol keluar \\
+15 menit & Daftar uji, penjelasan project dan sertifikat Fase 1 \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+\end{document}

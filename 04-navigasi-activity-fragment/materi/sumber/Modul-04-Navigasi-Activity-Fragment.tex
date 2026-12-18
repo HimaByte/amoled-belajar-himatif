@@ -1,0 +1,340 @@
+\documentclass[12pt,a4paper]{article}
+% Sumber modul AMOLED. Compile dengan pdflatex (TeX Live atau Overleaf), dua kali.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{indonesian.ldf}{\usepackage[indonesian]{babel}}{\hyphenpenalty=10000 \exhyphenpenalty=10000 \AtBeginDocument{\renewcommand{\contentsname}{Daftar Isi}}}
+\usepackage{geometry,setspace,parskip,titlesec,xcolor,listings,enumitem,fancyhdr}
+\usepackage{booktabs,array,calc,tcolorbox,microtype}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\tcbuselibrary{breakable}
+\geometry{left=2.7cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\definecolor{amoledgreen}{RGB}{16,92,66}
+\definecolor{softgreen}{RGB}{232,244,238}
+\definecolor{codebg}{RGB}{246,248,247}
+\definecolor{codeborder}{RGB}{208,220,214}
+\definecolor{darkgray}{RGB}{55,65,75}
+\definecolor{warningyellow}{RGB}{255,247,220}
+\definecolor{warningborder}{RGB}{214,170,60}
+\hypersetup{colorlinks=true,linkcolor=amoledgreen,urlcolor=amoledgreen,pdftitle={Navigasi Activity dan Fragment},pdfauthor={Study Club AMOLED}}
+\titleformat{\section}{\Large\bfseries\color{amoledgreen}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkgray}}{\thesubsection}{0.6em}{}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\newcommand{\kode}[1]{\texttt{\small #1}}
+\newcommand{\real}[1]{#1}
+\newcounter{none}
+\renewcommand{\arraystretch}{1.25}
+\newtcolorbox{catatan}{breakable,colback=warningyellow,colframe=warningborder,arc=1.5mm,boxrule=0.6pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=10pt,after skip=10pt}
+\lstdefinelanguage{Kotlin}{morekeywords={val,var,fun,class,data,return,if,else,when,is,null,true,false,override,private,const,companion,object,import,package,for,in,while,super,this,or,lateinit},sensitive=true,morecomment=[l]{//},morestring=[b]"}
+\lstset{backgroundcolor=\color{codebg},basicstyle=\ttfamily\small,keywordstyle=\color{amoledgreen}\bfseries,commentstyle=\color{gray},stringstyle=\color{brown!80!black},frame=single,rulecolor=\color{codeborder},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=4,xleftmargin=8pt,xrightmargin=8pt,aboveskip=10pt,belowskip=8pt}
+\usepackage{needspace}
+\let\sectionasli\section
+\renewcommand{\section}{\needspace{9\baselineskip}\sectionasli}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{\small PROJECT AMOLED}\rhead{\small Pertemuan 4}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large\bfseries PROJECT AMOLED\par}
+\vspace{1.5cm}
+{\Huge\bfseries\color{amoledgreen} Navigasi Activity dan Fragment\par}
+\vspace{0.6cm}
+{\Large Fase 1 Fondasi -- Pertemuan 4\par}
+\vspace{1.5cm}
+\begin{tcolorbox}[colback=softgreen,colframe=amoledgreen,width=0.85\textwidth,arc=2mm,boxrule=0.8pt]
+\centering\textbf{Fokus Belajar}\par\smallskip Berpindah antar layar dan mengirim data dengan Intent.
+\end{tcolorbox}
+\vfill
+{\large Study Club AMOLED (Android Mobile Developer)\par}
+\vspace{0.3cm}
+{\large HIMATIF Universitas Darussalam Gontor\par}
+\vspace{1cm}
+\end{titlepage}
+\tableofcontents
+\newpage
+\hypertarget{pendahuluan}{%
+\section{Pendahuluan}\label{pendahuluan}}
+
+App Presensi nanti punya banyak layar: login, home, scan, dan riwayat.
+Hari ini kita menghubungkan layar login dengan halaman utama, sambil
+mengirim data dari satu layar ke layar lain.
+
+\hypertarget{tujuan-pembelajaran}{%
+\subsection{Tujuan Pembelajaran}\label{tujuan-pembelajaran}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Membaca isi kolom dan menangani klik tombol.
+\item
+  Berpindah layar dengan \kode{Intent}.
+\item
+  Mengirim dan menerima data dengan \kode{put\allowbreak{}Extra},
+  \kode{get\allowbreak{}String\allowbreak{}Extra}, dan
+  \kode{get\allowbreak{}Int\allowbreak{}Extra}.
+\item
+  Menjelaskan cara kerja tumpukan layar (\emph{back stack}).
+\item
+  Membedakan Activity dan Fragment.
+\end{enumerate}
+
+\hypertarget{menghubungkan-xml-dengan-kotlin}{%
+\section{Menghubungkan XML dengan
+Kotlin}\label{menghubungkan-xml-dengan-kotlin}}
+
+Gunakan \kode{find\allowbreak{}View\allowbreak{}By\allowbreak{}Id} untuk
+mengambil elemen berdasarkan id-nya.
+
+\begin{lstlisting}[language=Kotlin]
+val etEmail = findViewById<EditText>(R.id.etEmail)
+val btnMasuk = findViewById<Button>(R.id.btnMasuk)
+
+btnMasuk.setOnClickListener {
+    val email = etEmail.text.toString().trim()
+}
+\end{lstlisting}
+
+\begin{itemize}
+\tightlist
+\item
+  \kode{R} adalah daftar semua isi folder \kode{res}, dibuat otomatis
+  oleh Android Studio.
+\item
+  \kode{find\allowbreak{}View\allowbreak{}By\allowbreak{}Id} harus
+  dipanggil \textbf{setelah}
+  \kode{set\allowbreak{}Content\allowbreak{}View}. Sebelum itu,
+  elemennya belum ada.
+\item
+  \kode{trim()} membuang spasi di awal dan akhir. Spasi sering ikut
+  terketik oleh keyboard HP.
+\end{itemize}
+
+\begin{catatan}
+
+Ada cara lain yang lebih ringkas, yaitu \emph{View Binding}. Kita mulai
+dari \kode{find\allowbreak{}View\allowbreak{}By\allowbreak{}Id} agar
+alurnya terlihat jelas. Kamu boleh beralih setelah paham.
+
+\end{catatan}
+
+\hypertarget{berpindah-layar-dengan-intent}{%
+\section{Berpindah Layar dengan
+Intent}\label{berpindah-layar-dengan-intent}}
+
+\kode{Intent} ibarat surat permintaan kepada Android: "tolong buka layar
+ini".
+
+\begin{lstlisting}[language=Kotlin]
+val intent = Intent(this, MainActivity::class.java)
+startActivity(intent)
+\end{lstlisting}
+
+\begin{itemize}
+\tightlist
+\item
+  \kode{this} adalah layar asal.
+\item
+  \kode{Main\allowbreak{}Activity::class.\allowbreak{}java} adalah layar
+  tujuan.
+\end{itemize}
+
+Setiap Activity wajib terdaftar di
+\kode{Android\allowbreak{}Manifest.\allowbreak{}xml}. Jika dibuat lewat
+menu \textbf{New \textgreater{} Activity}, pendaftarannya otomatis.
+
+\hypertarget{mengirim-data-antar-layar}{%
+\section{Mengirim Data Antar Layar}\label{mengirim-data-antar-layar}}
+
+Data dititipkan ke Intent sebagai pasangan \textbf{kunci} dan
+\textbf{nilai}.
+
+\begin{lstlisting}[language=Kotlin]
+// Pengirim (LoginActivity)
+intent.putExtra("extra_email", email)
+intent.putExtra("extra_jumlah_masuk", 1)
+
+// Penerima (MainActivity)
+val email = intent.getStringExtra("extra_email") ?: "Tamu"
+val jumlah = intent.getIntExtra("extra_jumlah_masuk", 0)
+\end{lstlisting}
+
+\kode{get\allowbreak{}String\allowbreak{}Extra} bisa menghasilkan
+\kode{null} jika kuncinya tidak ada, sehingga perlu \kode{?:}. Untuk
+\kode{get\allowbreak{}Int\allowbreak{}Extra}, nilai cadangan langsung
+ditulis sebagai parameter kedua.
+
+\hypertarget{simpan-kunci-di-satu-tempat}{%
+\subsection{Simpan Kunci di Satu
+Tempat}\label{simpan-kunci-di-satu-tempat}}
+
+Salah ketik satu huruf pada kunci membuat data tidak sampai, tanpa pesan
+error. Karena itu, simpan kunci sebagai konstanta di layar penerima:
+
+\begin{lstlisting}[language=Kotlin]
+companion object {
+    const val EXTRA_EMAIL = "extra_email"
+}
+\end{lstlisting}
+
+Pengirim cukup menulis
+\kode{Main\allowbreak{}Activity.\allowbreak{}EXTRA\_EMAIL}. Jika salah
+ketik, Android Studio langsung memberi tanda merah.
+
+\begin{catatan}
+
+Jangan pernah mengirim password lewat Intent atau menampilkannya di
+Logcat.
+
+\end{catatan}
+
+\hypertarget{tumpukan-layar-back-stack}{%
+\section{Tumpukan Layar (Back Stack)}\label{tumpukan-layar-back-stack}}
+
+Android menyimpan layar seperti tumpukan piring. Layar baru diletakkan
+di atas. Tombol Back mengambil piring paling atas.
+
+\begin{lstlisting}
+1. Buka aplikasi      [Login]
+2. Tekan Masuk        [Login] [Main]
+3. Tekan Tentang      [Login] [Main] [Tentang]
+4. Tekan Back         [Login] [Main]
+\end{lstlisting}
+
+\kode{finish()} mengeluarkan layar saat ini dari tumpukan. Pada contoh
+pertemuan ini, tombol \textbf{Keluar} memanggil \kode{finish()} sehingga
+pengguna kembali ke layar login.
+
+\hypertarget{activity-dan-fragment}{%
+\section{Activity dan Fragment}\label{activity-dan-fragment}}
+
+\textbf{Fragment} adalah potongan layar yang menumpang di dalam
+Activity. Ia punya layout dan logika sendiri.
+
+\begin{center}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Activity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fragment
+\end{minipage} \\
+\midrule\noalign{}
+Ibarat & Sebuah rumah & Sebuah ruangan \\
+Berdiri sendiri & Ya & Tidak, perlu Activity \\
+Daftar di Manifest & Wajib & Tidak perlu \\
+Cocok untuk & Alur yang terpisah, misalnya login & Bagian yang berganti
+di layar yang sama, misalnya tab menu bawah \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+
+Contoh Fragment sederhana:
+
+\begin{lstlisting}[language=Kotlin]
+class InfoFragment : Fragment(R.layout.fragment_info) {
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val tvInfo = view.findViewById<TextView>(R.id.tvInfo)
+    }
+}
+\end{lstlisting}
+
+Fragment dipasang di layout Activity memakai
+\kode{Fragment\allowbreak{}Container\allowbreak{}View}:
+
+\begin{lstlisting}[language=XML]
+<androidx.fragment.app.FragmentContainerView
+    android:id="@+id/wadahFragment"
+    android:name="id.himatif.presensihmp.InfoFragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+\end{lstlisting}
+
+Di Fase 1 kita cukup mengenal Fragment. Navigasi antar Fragment akan
+terasa manfaatnya ketika aplikasi sudah punya menu bawah.
+
+\hypertarget{praktik-terpandu}{%
+\section{Praktik Terpandu}\label{praktik-terpandu}}
+
+\textbf{Langkah 1.} Ganti \kode{activity\_main.\allowbreak{}xml} menjadi
+halaman utama: teks sapaan, jumlah klik, tombol \textbf{Tentang
+aplikasi}, dan tombol \textbf{Keluar}.
+
+\textbf{Langkah 2.} Di \kode{Login\allowbreak{}Activity}, periksa isi
+kolom sebelum berpindah:
+
+\begin{lstlisting}[language=Kotlin]
+if (email.isEmpty() || password.isEmpty()) {
+    Toast.makeText(this, R.string.isi_semua, Toast.LENGTH_SHORT).show()
+    return@setOnClickListener
+}
+\end{lstlisting}
+
+\kode{Toast} adalah pesan singkat yang hilang sendiri.
+\kode{return@set\allowbreak{}On\allowbreak{}Click\allowbreak{}Listener}
+menghentikan proses klik, tanpa menutup layar.
+
+\textbf{Langkah 3.} Kirim email dan jumlah klik ke
+\kode{Main\allowbreak{}Activity}, lalu tampilkan.
+
+\textbf{Langkah 4.} Buat \kode{Tentang\allowbreak{}Activity} yang berisi
+\kode{Info\allowbreak{}Fragment}. Untuk Fragment, pilih \textbf{New
+\textgreater{} Fragment \textgreater{} Fragment (Blank)}, lalu ganti
+isinya dengan kode contoh.
+
+\textbf{Langkah 5.} Uji tombol Back di setiap layar. Tebak dulu hasilnya
+sebelum menekan.
+
+\hypertarget{rangkuman}{%
+\section{Rangkuman}\label{rangkuman}}
+
+\begin{itemize}
+\tightlist
+\item
+  \kode{Intent} membuka layar lain dan membawa data.
+\item
+  Simpan kunci data sebagai konstanta.
+\item
+  Layar disusun sebagai tumpukan, dan \kode{finish()} mengeluarkan layar
+  saat ini.
+\item
+  Fragment adalah bagian layar yang hidup di dalam Activity.
+\end{itemize}
+
+\hypertarget{untuk-pemateri-rencana-90-menit}{%
+\section{Untuk Pemateri: Rencana 90
+Menit}\label{untuk-pemateri-rencana-90-menit}}
+
+\begin{center}\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.1818}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.8182}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Waktu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kegiatan
+\end{minipage} \\
+\midrule\noalign{}
+10 menit & Review layout login \\
+15 menit & \kode{find\allowbreak{}View\allowbreak{}By\allowbreak{}Id},
+klik tombol, validasi kosong \\
+20 menit & Intent dan pengiriman data \\
+10 menit & Back stack, peragakan dengan buku yang ditumpuk \\
+10 menit & Activity dan Fragment \\
+20 menit & Praktik \\
+5 menit & Cek pemahaman, tugas, dan pengingat membuat akun Google untuk
+Firebase \\
+\bottomrule
+\end{tabular}\end{center}\vspace{8pt}
+\end{document}
